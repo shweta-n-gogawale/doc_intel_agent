@@ -1,0 +1,36 @@
+// =============================================================================
+// Dev container definition for the Document Intelligence Agent.
+//
+// Purpose: give every contributor (and every CI/Codespace) an identical,
+// reproducible environment: same Python version, same system packages.
+// Note: this file uses JSONC (JSON with comments), which VS Code supports.
+// =============================================================================
+{
+  "name": "doc-intel-agent",
+
+  // Base image: official Microsoft Python 3.11 image on Debian 12 (bookworm).
+  // Python 3.11 is pinned deliberately: PyTorch / ChromaDB / PyMuPDF wheels
+  // are reliably available for it, unlike the very newest Python releases.
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+
+  // Runs ONCE, after the container is first created. Chained with `&&`, so
+  // if one command fails the rest do not run.
+  //   1. apt-get update       -> refresh the list of installable system packages
+  //   2. tesseract-ocr        -> the OCR engine itself (pytesseract is only a
+  //                              thin Python wrapper that calls this binary)
+  //   3. libgl1, libglib2.0-0 -> shared system libraries that OpenCV needs
+  //   4. pip install -r ...   -> install all Python dependencies
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y tesseract-ocr libgl1 libglib2.0-0 && pip install -r requirements.txt",
+
+  // Ports the app will use; Codespaces exposes them in the browser.
+  //   8000 -> FastAPI (uvicorn)
+  //   8501 -> Streamlit (optional UI)
+  "forwardPorts": [8000, 8501],
+
+  // Editor setup: install the Python extension for linting and IntelliSense.
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}
